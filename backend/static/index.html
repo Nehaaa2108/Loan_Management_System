@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Left Side - Branding -->
+            <div class="login-image">
+                <div>
+                    <i class="fas fa-university" style="font-size: 5rem; margin-bottom: 1rem;"></i>
+                    <h1>Loan Management System</h1>
+                    <p style="margin-top: 1rem; font-size: 1.1rem;">Secure • Simple • Fast</p>
+                </div>
+            </div>
+            
+            <!-- Right Side - Login Form -->
+            <div class="login-form-container">
+                <h2>Welcome Back</h2>
+                <p style="color: #666; margin-bottom: 2rem;">Please login to continue</p>
+                
+                <!-- Alert Container -->
+                <div id="alert-container"></div>
+                
+                <!-- Role Selection -->
+                <div class="role-toggle">
+                    <button type="button" class="role-btn active" data-role="customer">
+                        <i class="fas fa-user"></i> Customer
+                    </button>
+                    <button type="button" class="role-btn" data-role="employee">
+                        <i class="fas fa-user-tie"></i> Employee
+                    </button>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-input" 
+                            placeholder="yourname@gmail.com"
+                            required
+                        >
+                        <div class="form-error" id="email-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="form-input" 
+                            placeholder="Enter your password"
+                            required
+                        >
+                        <div class="form-error" id="password-error"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                
+                <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--accent); font-size: 0.9rem; color: #666;">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Customer: customer@gmail.com / password123</p>
+                    <p>Employee: employee@gmail.com / password123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        let selectedRole = 'customer';
+        
+        // Role Toggle
+        document.querySelectorAll('.role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedRole = btn.dataset.role;
+            });
+        });
+        
+        // Form Submission
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Clear previous errors
+            document.getElementById('email-error').textContent = '';
+            document.getElementById('password-error').textContent = '';
+            document.getElementById('alert-container').innerHTML = '';
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            // Validation
+            if (!validateEmail(email)) {
+                document.getElementById('email-error').textContent = 'Please enter a valid Gmail address';
+                return;
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('password-error').textContent = 'Password must be at least 6 characters';
+                return;
+            }
+            
+            // Show loading
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await login(email, password, selectedRole);
+                
+                if (response.success) {
+                    // Save user data
+                    saveUser(response.user, response.role);
+                    
+                    // Show success message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-success';
+                    alertDiv.textContent = 'Login successful! Redirecting...';
+                    document.getElementById('alert-container').appendChild(alertDiv);
+                    
+                    // Redirect based on role
+                    setTimeout(() => {
+                        if (response.role === 'customer') {
+                            window.location.href = 'customer_dashboard.html';
+                        } else {
+                            window.location.href = 'employee_dashboard.html';
+                        }
+                    }, 1000);
+                } else {
+                    // Show error message
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert alert-error';
+                    alertDiv.textContent = response.message || 'Invalid credentials';
+                    document.getElementById('alert-container').appendChild(alertDiv);
+                    
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-error';
+                alertDiv.textContent = 'An error occurred. Please try again.';
+                document.getElementById('alert-container').appendChild(alertDiv);
+                
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

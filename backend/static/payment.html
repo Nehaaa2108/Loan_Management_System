@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Make Payment - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="customer_dashboard.html" class="navbar-brand">
+                <i class="fas fa-university"></i> Loan Management System
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="customer_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="apply_loan.html"><i class="fas fa-file-invoice-dollar"></i> Apply Loan</a></li>
+                <li><a href="payment.html"><i class="fas fa-credit-card"></i> Payments</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 20px;">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-credit-card"></i> Loan Payment</h1>
+            <p>Make payments towards your active loans</p>
+        </div>
+
+        <!-- Select Loan Section -->
+        <div class="card mb-4" id="select-loan-section">
+            <div class="card-header">
+                <h2>Select a Loan</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Loan Type</th>
+                                <th>Loan Amount</th>
+                                <th>Outstanding Balance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="active-loans-tbody">
+                            <tr>
+                                <td colspan="5" class="text-center">
+                                    <div class="spinner"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Section (Hidden by default) -->
+        <div class="grid grid-2 hidden" id="payment-section" style="align-items: start;">
+            <!-- Loan Details -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Loan Details</h2>
+                </div>
+                <div class="card-body" id="loan-details">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Make Payment</h2>
+                </div>
+                <div class="card-body">
+                    <form id="payment-form">
+                        <div class="form-group">
+                            <label for="payment-amount" class="form-label">
+                                <i class="fas fa-rupee-sign"></i> Payment Amount (₹)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="payment-amount" 
+                                class="form-input" 
+                                placeholder="Enter amount"
+                                min="100"
+                                required
+                            >
+                            <small id="max-amount-info" style="color: #666;"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="payment-method" class="form-label">
+                                <i class="fas fa-credit-card"></i> Payment Method
+                            </label>
+                            <select id="payment-method" class="form-select" required>
+                                <option value="Online Transfer">Online Transfer</option>
+                                <option value="Debit Card">Debit Card</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                            </select>
+                        </div>
+
+                        <div style="background: var(--accent); padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                            <p style="margin: 0; font-size: 0.9rem;">
+                                <strong>Remaining Balance After Payment:</strong>
+                                <span id="remaining-balance" style="font-size: 1.2rem; color: var(--primary);">₹0</span>
+                            </p>
+                        </div>
+
+                        <button type="submit" class="btn btn-success" style="width: 100%;">
+                            <i class="fas fa-check"></i> Process Payment
+                        </button>
+
+                        <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 1rem;" onclick="cancelPayment()">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="card hidden" id="payment-history-section">
+            <div class="card-header">
+                <h2><i class="fas fa-history"></i> Payment History</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Remaining Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payment-history-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Check authentication
+        const auth = checkAuth();
+        if (!auth || auth.role !== 'customer') {
+            window.location.href = 'index.html';
+        }
+
+        const user = auth.user;
+        const customerId = user.customer_id;
+        let selectedLoan = null;
+        let loanDetails = null;
+
+        // Get loan ID from URL if present
+        const urlParams = new URLSearchParams(window.location.search);
+        const loanIdFromUrl = urlParams.get('loan_id');
+
+        // Load active loans
+        async function loadActiveLoans() {
+            try {
+                const response = await getCustomerLoans(customerId);
+                
+                if (response.success) {
+                    const activeLoans = response.loans.filter(loan => 
+                        loan.loan_status && loan.loan_status.toLowerCase() === 'approved' && loan.outstanding_balance > 0
+                    );
+                    
+                    const tbody = document.getElementById('active-loans-tbody');
+                    
+                    if (activeLoans.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="text-center">
+                                    <p style="padding: 2rem;">No active loans found. <a href="customer_dashboard.html">Go to Dashboard</a></p>
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        tbody.innerHTML = activeLoans.map(loan => `
+                            <tr>
+                                <td>${loan.loan_id}</td>
+                                <td>${loan.loan_type}</td>
+                                <td>${formatCurrency(loan.loan_amount)}</td>
+                                <td>${formatCurrency(loan.outstanding_balance)}</td>
+                                <td>
+                                    <button class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;" onclick="selectLoan(${loan.loan_id})">
+                                        <i class="fas fa-hand-pointer"></i> Select
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('');
+                        
+                        // If loan ID in URL, auto-select
+                        if (loanIdFromUrl) {
+                            selectLoan(parseInt(loanIdFromUrl));
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading loans:', error);
+            }
+        }
+
+        // Select loan for payment
+        async function selectLoan(loanId) {
+            try {
+                const response = await getLoanDetails(loanId);
+                
+                if (response.success) {
+                    selectedLoan = loanId;
+                    loanDetails = response.loan;
+                    
+                    // Hide loan selection, show payment section
+                    document.getElementById('select-loan-section').classList.add('hidden');
+                    document.getElementById('payment-section').classList.remove('hidden');
+                    document.getElementById('payment-history-section').classList.remove('hidden');
+                    
+                    // Display loan details
+                    const detailsHTML = `
+                        <div style="line-height: 2;">
+                            <p><strong>Loan ID:</strong> ${loanDetails.loan_id}</p>
+                            <p><strong>Loan Type:</strong> ${loanDetails.loan_type}</p>
+                            <p><strong>Loan Amount:</strong> ${formatCurrency(loanDetails.loan_amount)}</p>
+                            <p><strong>Interest Rate:</strong> ${loanDetails.INTEREST_RATE}%</p>
+                            <p><strong>Tenure:</strong> ${loanDetails.TENURE_MONTHS} months</p>
+                            <p><strong>Application Date:</strong> ${formatDate(loanDetails.APPLICATION_DATE)}</p>
+                            <p><strong>Approval Date:</strong> ${formatDate(loanDetails.APPROVAL_DATE)}</p>
+                            <hr style="margin: 1rem 0; border-color: var(--accent);">
+                            <p style="font-size: 1.1rem;">
+                                <strong>Outstanding Balance:</strong> 
+                                <span style="color: var(--danger); font-size: 1.3rem;">${formatCurrency(loanDetails.outstanding_balance)}</span>
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('loan-details').innerHTML = detailsHTML;
+                    
+                    // Set max amount info
+                    document.getElementById('max-amount-info').textContent = 
+                        `Maximum: ${formatCurrency(loanDetails.outstanding_balance)}`;
+                    document.getElementById('payment-amount').max = loanDetails.outstanding_balance;
+                    
+                    // Display payment history
+                    displayPaymentHistory(response.payments);
+                }
+            } catch (error) {
+                console.error('Error loading loan details:', error);
+                showAlert('Failed to load loan details', 'error');
+            }
+        }
+
+        // Display payment history
+        function displayPaymentHistory(payments) {
+            const tbody = document.getElementById('payment-history-tbody');
+            
+            if (!payments || payments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center">No payment history</td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = payments.map(payment => `
+                    <tr>
+                        <td>${payment.PAYMENT_ID}</td>
+                        <td>${formatDate(payment.PAYMENT_DATE)}</td>
+                        <td>${formatCurrency(payment.PAYMENT_AMOUNT)}</td>
+                        <td>${payment.PAYMENT_METHOD}</td>
+                        <td>${formatCurrency(payment.REMAINING_BALANCE)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Update remaining balance on amount change
+        document.getElementById('payment-amount').addEventListener('input', (e) => {
+            const amount = parseFloat(e.target.value) || 0;
+            const outstanding = parseFloat(loanDetails.outstanding_balance);
+            const remaining = Math.max(0, outstanding - amount);
+            document.getElementById('remaining-balance').textContent = formatCurrency(remaining);
+        });
+
+        // Cancel payment
+        function cancelPayment() {
+            document.getElementById('select-loan-section').classList.remove('hidden');
+            document.getElementById('payment-section').classList.add('hidden');
+            document.getElementById('payment-history-section').classList.add('hidden');
+            selectedLoan = null;
+            loanDetails = null;
+            document.getElementById('payment-form').reset();
+        }
+
+        // Process payment
+        document.getElementById('payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const paymentAmount = parseFloat(document.getElementById('payment-amount').value);
+            const paymentMethod = document.getElementById('payment-method').value;
+            
+            // Validation
+            if (paymentAmount <= 0) {
+                showAlert('Payment amount must be greater than 0', 'error');
+                return;
+            }
+            
+            if (paymentAmount > loanDetails.outstanding_balance) {
+                showAlert(`Payment amount cannot exceed outstanding balance of ${formatCurrency(loanDetails.outstanding_balance)}`, 'error');
+                return;
+            }
+            
+            // Show loading
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await makePayment({
+                    loan_id: selectedLoan,
+                    payment_amount: paymentAmount,
+                    payment_method: paymentMethod
+                });
+                
+                if (response.success) {
+                    showAlert('Payment processed successfully!', 'success');
+                    
+                    // Reload loan details and payment history
+                    setTimeout(() => {
+                        selectLoan(selectedLoan);
+                        document.getElementById('payment-form').reset();
+                    }, 1500);
+                } else {
+                    showAlert(response.message || 'Payment failed', 'error');
+                }
+                
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            } catch (error) {
+                console.error('Error processing payment:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Make selectLoan globally available
+        window.selectLoan = selectLoan;
+        window.cancelPayment = cancelPayment;
+
+        // Initialize
+        loadActiveLoans();
+    </script>
+</body>
+</html>

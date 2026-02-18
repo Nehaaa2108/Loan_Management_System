@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="customer_dashboard.html" class="navbar-brand">
+                <i class="fas fa-university"></i> Loan Management System
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="customer_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="apply_loan.html"><i class="fas fa-file-invoice-dollar"></i> Apply Loan</a></li>
+                <li><a href="payment.html"><i class="fas fa-credit-card"></i> Payments</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 20px;">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-file-invoice-dollar"></i> Apply for Loan</h1>
+            <p>Fill in the details below to submit your loan application</p>
+        </div>
+
+        <div class="grid grid-2" style="align-items: start;">
+            <!-- Application Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Loan Application Form</h2>
+                </div>
+                <div class="card-body">
+                    <form id="loan-form">
+                        <div class="form-group">
+                            <label for="account-select" class="form-label">
+                                <i class="fas fa-bank"></i> Select Account
+                            </label>
+                            <select id="account-select" class="form-select" required>
+                                <option value="">Loading accounts...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loan-type" class="form-label">
+                                <i class="fas fa-list"></i> Loan Type
+                            </label>
+                            <select id="loan-type" class="form-select" required>
+                                <option value="">Select Loan Type</option>
+                                <option value="Personal">Personal Loan</option>
+                                <option value="Home">Home Loan</option>
+                                <option value="Vehicle">Vehicle Loan</option>
+                                <option value="Education">Education Loan</option>
+                                <option value="Business">Business Loan</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="loan-amount" class="form-label">
+                                <i class="fas fa-rupee-sign"></i> Loan Amount (₹)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="loan-amount" 
+                                class="form-input" 
+                                placeholder="Enter amount"
+                                min="10000"
+                                max="10000000"
+                                required
+                            >
+                            <small style="color: #666;">Min: ₹10,000 | Max: ₹1,00,00,000</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="interest-rate" class="form-label">
+                                <i class="fas fa-percentage"></i> Interest Rate (% per annum)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="interest-rate" 
+                                class="form-input" 
+                                placeholder="Select loan type first"
+                                step="0.1"
+                                min="5"
+                                max="20"
+                                readonly
+                                style="cursor: not-allowed; background-color: #f0f0f0;"
+                                required
+                            >
+                            <small style="color: #666;">Rate is auto-filled based on loan type (read-only)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tenure" class="form-label">
+                                <i class="fas fa-calendar-alt"></i> Tenure (Months)
+                            </label>
+                            <select id="tenure" class="form-select" required>
+                                <option value="">Select Tenure</option>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months (1 Year)</option>
+                                <option value="24">24 Months (2 Years)</option>
+                                <option value="36">36 Months (3 Years)</option>
+                                <option value="48">48 Months (4 Years)</option>
+                                <option value="60">60 Months (5 Years)</option>
+                                <option value="120">120 Months (10 Years)</option>
+                                <option value="180">180 Months (15 Years)</option>
+                                <option value="240">240 Months (20 Years)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Loan Calculator & Info -->
+            <div>
+                <!-- EMI Calculator -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calculator"></i> EMI Calculator</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="emi-display" style="text-align: center; padding: 2rem;">
+                            <p style="color: #666;">Fill the form to see your estimated EMI</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interest Rates Guide -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-info-circle"></i> Interest Rates Guide</h2>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Loan Type</th>
+                                    <th>Rate Range</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Personal</td>
+                                    <td>10.5% - 14%</td>
+                                </tr>
+                                <tr>
+                                    <td>Home</td>
+                                    <td>8.5% - 10%</td>
+                                </tr>
+                                <tr>
+                                    <td>Vehicle</td>
+                                    <td>9% - 11%</td>
+                                </tr>
+                                <tr>
+                                    <td>Education</td>
+                                    <td>8% - 12%</td>
+                                </tr>
+                                <tr>
+                                    <td>Business</td>
+                                    <td>11% - 15%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Check authentication
+        const auth = checkAuth();
+        if (!auth || auth.role !== 'customer') {
+            window.location.href = 'index.html';
+        }
+
+        const user = auth.user;
+        const customerId = user.customer_id;
+
+        // Load customer accounts
+        async function loadAccounts() {
+            try {
+                const response = await getCustomerDetails(customerId);
+                
+                if (response.success && response.accounts.length > 0) {
+                    const select = document.getElementById('account-select');
+                    select.innerHTML = response.accounts.map(acc => 
+                        `<option value="${acc.account_id}">${acc.account_type} (ID: ${acc.account_id}) - Balance: ${formatCurrency(acc.balance)}</option>`
+                    ).join('');
+                } else {
+                    document.getElementById('account-select').innerHTML = '<option value="">No accounts found</option>';
+                }
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+            }
+        }
+
+        // Update EMI calculation
+        function updateEMI() {
+            const amount = parseFloat(document.getElementById('loan-amount').value);
+            const rate = parseFloat(document.getElementById('interest-rate').value);
+            const tenure = parseInt(document.getElementById('tenure').value);
+
+            if (amount && rate && tenure) {
+                const emi = calculateEMI(amount, rate, tenure);
+                const totalAmount = emi * tenure;
+                const totalInterest = totalAmount - amount;
+
+                document.getElementById('emi-display').innerHTML = `
+                    <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">Monthly EMI</p>
+                        <h1 style="color: white; font-size: 2.5rem; margin: 0;">${formatCurrency(emi)}</h1>
+                    </div>
+                    <div style="text-align: left;">
+                        <p><strong>Principal Amount:</strong> ${formatCurrency(amount)}</p>
+                        <p><strong>Total Interest:</strong> ${formatCurrency(totalInterest)}</p>
+                        <p><strong>Total Payable:</strong> ${formatCurrency(totalAmount)}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-fill interest rate based on loan type
+        document.getElementById('loan-type').addEventListener('change', (e) => {
+            const rateMap = {
+                'Personal': 10.5,
+                'Home': 8.5,
+                'Vehicle': 9.0,
+                'Education': 7.5,
+                'Business': 12.0
+            };
+            
+            const interestRateField = document.getElementById('interest-rate');
+            if (rateMap[e.target.value]) {
+                interestRateField.value = rateMap[e.target.value];
+                interestRateField.style.backgroundColor = '#e8f5e9';
+                updateEMI();
+            } else {
+                interestRateField.value = '';
+                interestRateField.style.backgroundColor = '#f0f0f0';
+            }
+        });
+
+        // Listen for changes to update EMI
+        ['loan-amount', 'interest-rate', 'tenure'].forEach(id => {
+            document.getElementById(id).addEventListener('input', updateEMI);
+        });
+
+        // Form submission
+        document.getElementById('loan-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const loanData = {
+                customer_id: customerId,
+                account_id: parseInt(document.getElementById('account-select').value),
+                loan_type: document.getElementById('loan-type').value,
+                loan_amount: parseFloat(document.getElementById('loan-amount').value),
+                interest_rate: parseFloat(document.getElementById('interest-rate').value),
+                tenure_months: parseInt(document.getElementById('tenure').value)
+            };
+
+            // Show loading
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await applyLoan(loanData);
+
+                if (response.success) {
+                    showAlert('Loan application submitted successfully! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'customer_dashboard.html';
+                    }, 2000);
+                } else {
+                    showAlert(response.message || 'Failed to submit application', 'error');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error submitting loan:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Initialize
+        loadAccounts();
+    </script>
+</body>
+</html>

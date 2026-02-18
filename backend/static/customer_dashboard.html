@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="customer_dashboard.html" class="navbar-brand">
+                <i class="fas fa-university"></i> Loan Management System
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="customer_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="apply_loan.html"><i class="fas fa-file-invoice-dollar"></i> Apply Loan</a></li>
+                <li><a href="payment.html"><i class="fas fa-credit-card"></i> Payments</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 20px;">
+        <!-- Welcome Section -->
+        <div class="dashboard-header">
+            <h1>Welcome, <span id="customer-name">Loading...</span>!</h1>
+            <p>Manage your loans and account from here</p>
+        </div>
+
+        <!-- Account Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2><i class="fas fa-user-circle"></i> Account Details</h2>
+            </div>
+            <div class="card-body">
+                <div class="grid grid-2" id="account-details">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Statistics -->
+        <div class="grid grid-3 mb-4">
+            <div class="stat-card">
+                <div class="stat-label">Total Loans</div>
+                <div class="stat-value" id="total-loans">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Loans</div>
+                <div class="stat-value" id="active-loans">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Outstanding Amount</div>
+                <div class="stat-value" id="outstanding-amount">₹0</div>
+            </div>
+        </div>
+
+        <!-- My Loans -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-list"></i> My Loans</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table" id="loans-table">
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Loan Type</th>
+                                <th>Amount</th>
+                                <th>Interest Rate</th>
+                                <th>Tenure</th>
+                                <th>Status</th>
+                                <th>Applied Date</th>
+                                <th>Outstanding</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-tbody">
+                            <tr>
+                                <td colspan="9" class="text-center">
+                                    <div class="spinner"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // Check authentication
+        const auth = checkAuth();
+        if (!auth || auth.role !== 'customer') {
+            window.location.href = 'index.html';
+        }
+
+        const user = auth.user;
+        const customerId = user.customer_id;
+
+        // Display customer name
+        document.getElementById('customer-name').textContent = user.full_name || 'Customer';
+
+        // Load customer details and account
+        async function loadCustomerDetails() {
+            try {
+                const response = await getCustomerDetails(customerId);
+                
+                if (response.success) {
+                    const customer = response.customer;
+                    const accounts = response.accounts;
+                    
+                    let accountHTML = `
+                        <div>
+                            <p><strong>Email:</strong> ${customer.email}</p>
+                            <p><strong>Phone:</strong> ${customer.phone_number || 'N/A'}</p>
+                            <p><strong>Address:</strong> ${customer.address || 'N/A'}</p>
+                        </div>
+                    `;
+                    
+                    if (accounts && accounts.length > 0) {
+                        accountHTML += `
+                            <div>
+                                <p><strong>Account Type:</strong> ${accounts[0].account_type}</p>
+                                <p><strong>Account Balance:</strong> ${formatCurrency(accounts[0].balance)}</p>
+                                <p><strong>Account Status:</strong> <span class="badge badge-approved">${accounts[0].account_status}</span></p>
+                            </div>
+                        `;
+                    }
+                    
+                    document.getElementById('account-details').innerHTML = accountHTML;
+                }
+            } catch (error) {
+                console.error('Error loading customer details:', error);
+                document.getElementById('account-details').innerHTML = '<p class="alert alert-error">Failed to load account details</p>';
+            }
+        }
+
+        // Load customer loans
+        async function loadLoans() {
+            try {
+                const response = await getCustomerLoans(customerId);
+                
+                if (response.success) {
+                    const loans = response.loans;
+                    
+                    // Update statistics
+                    const totalLoans = loans.length;
+                    const activeLoans = loans.filter(loan => loan.loan_status && loan.loan_status.toLowerCase() === 'approved').length;
+                    const outstandingAmount = loans.reduce((sum, loan) => {
+                        return sum + (loan.loan_status && loan.loan_status.toLowerCase() === 'approved' ? parseFloat(loan.outstanding_balance || 0) : 0);
+                    }, 0);
+                    
+                    document.getElementById('total-loans').textContent = totalLoans;
+                    document.getElementById('active-loans').textContent = activeLoans;
+                    document.getElementById('outstanding-amount').textContent = formatCurrency(outstandingAmount);
+                    
+                    // Populate table
+                    const tbody = document.getElementById('loans-tbody');
+                    
+                    if (loans.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="9" class="text-center">
+                                    <p style="padding: 2rem;">No loans found. <a href="apply_loan.html">Apply for a loan</a></p>
+                                </td>
+                            </tr>
+                        `;
+                    } else {
+                        tbody.innerHTML = loans.map(loan => `
+                            <tr>
+                                <td>${loan.loan_id}</td>
+                                <td>${loan.loan_type}</td>
+                                <td>${formatCurrency(loan.loan_amount)}</td>
+                                <td>${loan.interest_rate}%</td>
+                                <td>${loan.tenure_months} months</td>
+                                <td>${getStatusBadge(loan.loan_status)}</td>
+                                <td>${formatDate(loan.application_date)}</td>
+                                <td>${formatCurrency(loan.outstanding_balance)}</td>
+                                <td>
+                                    ${loan.loan_status && loan.loan_status.toLowerCase() === 'approved' && loan.outstanding_balance > 0 ? 
+                                        `<a href="payment.html?loan_id=${loan.loan_id}" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">Pay</a>` : 
+                                        '-'
+                                    }
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading loans:', error);
+                document.getElementById('loans-tbody').innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center">
+                            <p class="alert alert-error">Failed to load loans</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Initialize page
+        loadCustomerDetails();
+        loadLoans();
+    </script>
+</body>
+</html>

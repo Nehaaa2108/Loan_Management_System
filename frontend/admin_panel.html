@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="employee_dashboard.html" class="navbar-brand">
+                <i class="fas fa-university"></i> Loan Management System
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="employee_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="admin_panel.html"><i class="fas fa-users-cog"></i> Admin Panel</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 20px;">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-users-cog"></i> Admin Panel</h1>
+            <p>Manage customers, employees, and view reports</p>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="grid grid-3 mb-4">
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-money-bill-wave"></i> Total Disbursed
+                </div>
+                <div class="stat-value" id="total-disbursed">₹0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-coins"></i> Outstanding Amount
+                </div>
+                <div class="stat-value" id="outstanding-amount">₹0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-chart-line"></i> Collection Rate
+                </div>
+                <div class="stat-value" id="collection-rate">0%</div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="grid grid-3">
+                    <button class="btn btn-primary tab-btn active" onclick="showTab('customers')">
+                        <i class="fas fa-users"></i> Customers
+                    </button>
+                    <button class="btn btn-outline tab-btn" onclick="showTab('employees')">
+                        <i class="fas fa-user-tie"></i> Employees
+                    </button>
+                    <button class="btn btn-outline tab-btn" onclick="showTab('reports')">
+                        <i class="fas fa-chart-bar"></i> Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customers Tab -->
+        <div id="customers-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-users"></i> All Customers</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Customer ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Accounts</th>
+                                    <th>Loans</th>
+                                    <th>Joined Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customers-tbody">
+                                <tr>
+                                    <td colspan="7" class="text-center">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employees Tab -->
+        <div id="employees-tab" class="tab-content hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-user-tie"></i> All Employees</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Position</th>
+                                    <th>Department</th>
+                                    <th>Hire Date</th>
+                                    <th>Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-tbody">
+                                <tr>
+                                    <td colspan="8" class="text-center">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports-tab" class="tab-content hidden">
+            <!-- Loan Type Distribution -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2><i class="fas fa-chart-pie"></i> Loan Type Distribution</h2>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Loan Type</th>
+                                    <th>Total Count</th>
+                                    <th>Total Amount</th>
+                                    <th>Outstanding</th>
+                                </tr>
+                            </thead>
+                            <tbody id="loan-type-tbody">
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        <div class="spinner"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Distribution -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-tasks"></i> Loan Status Summary</h2>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-4">
+                        <div class="stat-card">
+                            <div class="stat-label">Submitted</div>
+                            <div class="stat-value" id="report-submitted">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Approved</div>
+                            <div class="stat-value" id="report-approved">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Rejected</div>
+                            <div class="stat-value" id="report-rejected">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Completed</div>
+                            <div class="stat-value" id="report-completed">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Check authentication
+        const auth = checkAuth();
+        if (!auth || auth.role !== 'employee') {
+            window.location.href = 'index.html';
+        }
+
+        // Load financial summary
+        async function loadFinancialSummary() {
+            try {
+                const response = await getStatistics();
+                
+                if (response.success) {
+                    const stats = response.statistics;
+                    document.getElementById('total-disbursed').textContent = formatCurrency(stats.total_amount_disbursed);
+                    document.getElementById('outstanding-amount').textContent = formatCurrency(stats.outstanding_amount);
+                    
+                    // Calculate collection rate
+                    const collectionRate = stats.total_amount_disbursed > 0
+                        ? ((stats.total_amount_disbursed - stats.outstanding_amount) / stats.total_amount_disbursed * 100).toFixed(1)
+                        : 0;
+                    document.getElementById('collection-rate').textContent = collectionRate + '%';
+                }
+            } catch (error) {
+                console.error('Error loading financial summary:', error);
+            }
+        }
+
+        // Load customers
+        async function loadCustomers() {
+            try {
+                const response = await getAllCustomers();
+                
+                if (response.success) {
+                    const customers = response.customers;
+                    const tbody = document.getElementById('customers-tbody');
+                    
+                    if (customers.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="7" class="text-center">No customers found</td>
+                            </tr>
+                        `;
+                    } else {
+                        tbody.innerHTML = customers.map(customer => `
+                            <tr>
+                                <td>${customer.CUSTOMER_ID}</td>
+                                <td>${customer.FULL_NAME}</td>
+                                <td>${customer.EMAIL}</td>
+                                <td>${customer.PHONE_NUMBER || 'N/A'}</td>
+                                <td>${customer.ACCOUNT_COUNT}</td>
+                                <td>${customer.LOAN_COUNT}</td>
+                                <td>${formatDate(customer.CREATED_AT)}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                document.getElementById('customers-tbody').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            <p class="alert alert-error">Failed to load customers</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Load employees
+        async function loadEmployees() {
+            try {
+                const response = await getAllEmployees();
+                
+                if (response.success) {
+                    const employees = response.employees;
+                    const tbody = document.getElementById('employees-tbody');
+                    
+                    if (employees.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" class="text-center">No employees found</td>
+                            </tr>
+                        `;
+                    } else {
+                        tbody.innerHTML = employees.map(employee => `
+                            <tr>
+                                <td>${employee.EMPLOYEE_ID}</td>
+                                <td>${employee.FULL_NAME}</td>
+                                <td>${employee.EMAIL}</td>
+                                <td colspan="5">${formatDate(employee.CREATED_AT)}</td>
+                            </tr>
+                        `).join('');
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading employees:', error);
+                document.getElementById('employees-tbody').innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            <p class="alert alert-error">Failed to load employees</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Load reports
+        async function loadReports() {
+            try {
+                const loansResponse = await getAllLoans();
+                
+                if (loansResponse.success) {
+                    const loans = loansResponse.loans;
+                    
+                    // Loan type distribution
+                    const loanTypes = {};
+                    loans.forEach(loan => {
+                        if (!loanTypes[loan.LOAN_TYPE]) {
+                            loanTypes[loan.LOAN_TYPE] = {
+                                count: 0,
+                                totalAmount: 0,
+                                outstanding: 0
+                            };
+                        }
+                        loanTypes[loan.LOAN_TYPE].count++;
+                        loanTypes[loan.LOAN_TYPE].totalAmount += parseFloat(loan.LOAN_AMOUNT);
+                        loanTypes[loan.LOAN_TYPE].outstanding += parseFloat(loan.OUTSTANDING_BALANCE);
+                    });
+                    
+                    const loanTypeTbody = document.getElementById('loan-type-tbody');
+                    loanTypeTbody.innerHTML = Object.entries(loanTypes).map(([type, data]) => `
+                        <tr>
+                            <td>${type}</td>
+                            <td>${data.count}</td>
+                            <td>${formatCurrency(data.totalAmount)}</td>
+                            <td>${formatCurrency(data.outstanding)}</td>
+                        </tr>
+                    `).join('');
+                    
+                    // Status summary
+                    const statusCounts = {
+                        SUBMITTED: 0,
+                        APPROVED: 0,
+                        REJECTED: 0,
+                        COMPLETED: 0
+                    };
+                    
+                    loans.forEach(loan => {
+                        statusCounts[loan.LOAN_STATUS]++;
+                    });
+                    
+                    document.getElementById('report-submitted').textContent = statusCounts.SUBMITTED;
+                    document.getElementById('report-approved').textContent = statusCounts.APPROVED;
+                    document.getElementById('report-rejected').textContent = statusCounts.REJECTED;
+                    document.getElementById('report-completed').textContent = statusCounts.COMPLETED;
+                }
+            } catch (error) {
+                console.error('Error loading reports:', error);
+            }
+        }
+
+        // Show tab
+        function showTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('btn-outline');
+                btn.classList.remove('btn-primary');
+            });
+            
+            event.target.classList.add('active');
+            event.target.classList.remove('btn-outline');
+            event.target.classList.add('btn-primary');
+            
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.remove('hidden');
+        }
+
+        // Make functions globally available
+        window.showTab = showTab;
+
+        // Initialize page
+        loadFinancialSummary();
+        loadCustomers();
+        loadEmployees();
+        loadReports();
+    </script>
+</body>
+</html>

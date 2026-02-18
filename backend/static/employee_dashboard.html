@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Loan Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="employee_dashboard.html" class="navbar-brand">
+                <i class="fas fa-university"></i> Loan Management System
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="employee_dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="admin_panel.html"><i class="fas fa-users-cog"></i> Admin Panel</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 20px;">
+        <!-- Welcome Section -->
+        <div class="dashboard-header">
+            <h1>Employee Dashboard</h1>
+            <p>Welcome, <span id="employee-name">Loading...</span></p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="grid grid-4 mb-4">
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-file-alt"></i> Total Loans
+                </div>
+                <div class="stat-value" id="total-loans">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-clock"></i> Pending
+                </div>
+                <div class="stat-value" id="pending-loans">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-check-circle"></i> Approved
+                </div>
+                <div class="stat-value" id="approved-loans">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">
+                    <i class="fas fa-users"></i> Customers
+                </div>
+                <div class="stat-value" id="total-customers">0</div>
+            </div>
+        </div>
+
+        <!-- Filter Options -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="grid grid-4">
+                    <button class="btn btn-primary filter-btn active" onclick="filterLoans('all')">
+                        <i class="fas fa-list"></i> All Loans
+                    </button>
+                    <button class="btn btn-outline filter-btn" onclick="filterLoans('SUBMITTED')">
+                        <i class="fas fa-clock"></i> Pending
+                    </button>
+                    <button class="btn btn-outline filter-btn" onclick="filterLoans('APPROVED')">
+                        <i class="fas fa-check"></i> Approved
+                    </button>
+                    <button class="btn btn-outline filter-btn" onclick="filterLoans('REJECTED')">
+                        <i class="fas fa-times"></i> Rejected
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Applications Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2><i class="fas fa-tasks"></i> Loan Applications</h2>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Loan ID</th>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Loan Type</th>
+                                <th>Amount</th>
+                                <th>Rate</th>
+                                <th>Tenure</th>
+                                <th>Applied Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-tbody">
+                            <tr>
+                                <td colspan="10" class="text-center">
+                                    <div class="spinner"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Detail Modal -->
+    <div id="loan-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Loan Details</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-loan-details">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--accent);
+            text-align: right;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+
+    <script src="main.js"></script>
+    <script>
+        // Check authentication
+        const auth = checkAuth();
+        if (!auth || auth.role !== 'employee') {
+            window.location.href = 'index.html';
+        }
+
+        const user = auth.user;
+        const employeeId = user.employee_id;
+
+        // Display employee name
+        document.getElementById('employee-name').textContent = user.full_name || 'Employee';
+
+        let allLoans = [];
+        let currentFilter = 'all';
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await getStatistics();
+                
+                if (response.success) {
+                    const stats = response.statistics;
+                    document.getElementById('total-loans').textContent = stats.total_loans;
+                    document.getElementById('pending-loans').textContent = stats.pending_loans;
+                    document.getElementById('approved-loans').textContent = stats.approved_loans;
+                    document.getElementById('total-customers').textContent = stats.total_customers;
+                }
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        // Load all loans
+        async function loadLoans(status = null) {
+            try {
+                const response = await getAllLoans(status);
+                
+                if (response.success) {
+                    allLoans = response.loans;
+                    displayLoans(allLoans);
+                }
+            } catch (error) {
+                console.error('Error loading loans:', error);
+                document.getElementById('loans-tbody').innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">
+                            <p class="alert alert-error">Failed to load loans</p>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        // Display loans in table
+        function displayLoans(loans) {
+            const tbody = document.getElementById('loans-tbody');
+            
+            if (loans.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">
+                            <p style="padding: 2rem;">No loan applications found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = loans.map(loan => `
+                <tr>
+                    <td>${loan.loan_id}</td>
+                    <td>${loan.full_name}</td>
+                    <td>
+                        <small>${loan.email}<br>${loan.phone_number || 'N/A'}</small>
+                    </td>
+                    <td>${loan.loan_type}</td>
+                    <td>${formatCurrency(loan.loan_amount)}</td>
+                    <td>${loan.interest_rate}%</td>
+                    <td>${loan.tenure_months}m</td>
+                    <td>${formatDate(loan.application_date)}</td>
+                    <td>${getStatusBadge(loan.loan_status)}</td>
+                    <td>
+                        ${loan.loan_status && loan.loan_status.toLowerCase() === 'pending' ? `
+                            <button class="btn btn-success" style="padding: 6px 12px; font-size: 0.8rem; margin-right: 0.5rem;" 
+                                    onclick="handleLoanAction(${loan.loan_id}, 'approve')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 0.8rem;" 
+                                    onclick="handleLoanAction(${loan.LOAN_ID}, 'reject')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        ` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Filter loans
+        function filterLoans(status) {
+            currentFilter = status;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('btn-outline');
+                btn.classList.remove('btn-primary');
+            });
+            
+            event.target.classList.add('active');
+            event.target.classList.remove('btn-outline');
+            event.target.classList.add('btn-primary');
+            
+            // Filter and display
+            if (status === 'all') {
+                displayLoans(allLoans);
+            } else {
+                const filtered = allLoans.filter(loan => loan.LOAN_STATUS === status);
+                displayLoans(filtered);
+            }
+        }
+
+        // Handle loan approval/rejection
+        async function handleLoanAction(loanId, action) {
+            const confirmMessage = action === 'approve' 
+                ? 'Are you sure you want to approve this loan?' 
+                : 'Are you sure you want to reject this loan?';
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            try {
+                const response = action === 'approve' 
+                    ? await approveLoan(loanId, employeeId)
+                    : await rejectLoan(loanId, employeeId);
+                
+                if (response.success) {
+                    showAlert(response.message, 'success');
+                    
+                    // Reload data
+                    loadStatistics();
+                    loadLoans();
+                } else {
+                    showAlert(response.message || 'Action failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error processing loan action:', error);
+                showAlert('An error occurred. Please try again.', 'error');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('loan-modal').classList.add('hidden');
+        }
+
+        // Make functions globally available
+        window.filterLoans = filterLoans;
+        window.handleLoanAction = handleLoanAction;
+        window.closeModal = closeModal;
+
+        // Initialize page
+        loadStatistics();
+        loadLoans();
+    </script>
+</body>
+</html>
