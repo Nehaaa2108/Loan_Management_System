@@ -36,7 +36,17 @@
 
 body {
     font-family: 'Merriweather', serif;
-    background-color: var(--background);
+
+    /* 🔥 Add these lines */
+    background-image: url("/static/images/benk.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    /* Optional: remove plain background color */
+    /* background-color: var(--background); */
+
     color: var(--text-dark);
     line-height: 1.6;
     min-height: 100vh;
@@ -400,6 +410,7 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     justify-content: center;
     padding: 3rem;
+    border-radius: 25px;
     color: var(--white);
 }
 
@@ -410,7 +421,15 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .login-form-container {
-    padding: 3rem;
+    background: rgba(255, 255, 255, 0.18); /* semi-transparent */
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-radius: 25px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
 .role-toggle {
@@ -499,15 +518,25 @@ h1, h2, h3, h4, h5, h6 {
     display: none !important;
 }
 
+.login-card {
+    display: flex;
+    gap: 40px; /* 🔥 THIS separates the two boxes */
+    background: none; /* IMPORTANT */
+    transform: scale(1.18);   /* 🔥 Zoom effect */
+    transform-origin: center;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
-    .login-card {
-        grid-template-columns: 1fr;
-    }
+    
     
     .login-image {
-        display: none;
-    }
+    flex: 1;
+    background: #3f556b;
+    color: white;
+    border-radius: 20px;
+    padding: 50px;
+}
     
     .grid-2,
     .grid-3,
@@ -534,4 +563,29 @@ h1, h2, h3, h4, h5, h6 {
         padding: 10px 20px;
         font-size: 0.9rem;
     }
+}
+
+.login-form-container {
+    min-width: 450px;
+    padding: 3rem;
+
+    background: rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border-radius: 25px;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.login-form-container h2 {
+    font-weight: 700;
+    color: #1f2d3d;   /* dark blue-gray */
+}
+
+.login-form-container p {
+    font-weight: 600;
+    color: #1a1a1a;
 }

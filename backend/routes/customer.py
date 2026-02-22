@@ -169,7 +169,7 @@ def get_loan_details(loan_id):
         loan_query = """
             SELECT 
                 l.loan_id, l.loan_type, l.loan_amount, l.interest_rate,
-                l.tenure_months, l.loan_status, l.created_at,
+                l.tenure_months, l.loan_status, l.created_at AS application_date,l.start_date AS approval_date,
                 (l.loan_amount - IFNULL((SELECT SUM(amount_paid) FROM loan_payments WHERE loan_id = l.loan_id), 0)) AS outstanding_balance,
                 a.account_id, a.account_type
             FROM loan l
